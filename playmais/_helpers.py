@@ -22,7 +22,10 @@ def retry_on_playwright_error(retries=8, minutes_to_sleep=3, sleep_exponent=1.2)
                         log.error(f"Teveel Playwright-errors tijdens {f.__name__}; operatie geannuleerd")
                         exit(-1)
 
-                    log.info(f"{f.__name__} wordt over {int(retry_after_mins)} minuten opnieuw aangeroepn")
+                    minuut_or_minuten = 'minuten' if round(retry_after_mins) > 1 else 'minuut'
+                    log.info(
+                        f"{f.__name__} wordt over {round(retry_after_mins)} {minuut_or_minuten} opnieuw aangeroepen"
+                    )
                     sleep(60 * retry_after_mins)
                     # login again, to be safe
                     if f.__name__ != "login": # when decorating login, let `try: f(...)` handle retries

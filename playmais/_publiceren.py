@@ -1,6 +1,9 @@
 from time import sleep
+import logging
 import re
 from ._helpers import retry_on_playwright_error, filter_op_basis_van_toegangcodes, filter_op_basis_van_toegangsgroep
+
+log = logging.getLogger(__name__)
 
 def _publiceer(page):
     page.get_by_role("button", name="Bewerkingen ").click()
@@ -36,7 +39,7 @@ def publiceer_toegangscodes(self, toegangscodes: list[str]):
     filter_op_basis_van_toegangcodes(self.page, toegangscodes)
     _publiceer(self.page)
     # actual moment of publication involves waiting for a toast
-    console.log(f"Toegangen {','.join(toegangscodes)} worden gepubliceerd ✅")
+    log.info(f"Toegangen {','.join(toegangscodes)} worden gepubliceerd ✅")
 
 @retry_on_playwright_error(retries=4, minutes_to_sleep=10)
 def publiceer_toegangsgroep(self, groepnaam: str):
@@ -46,4 +49,4 @@ def publiceer_toegangsgroep(self, groepnaam: str):
     sleep(1)
     filter_op_basis_van_toegangsgroep(self.page, groepnaam)
     _publiceer(self.page)
-    console.log(f"Toegangsgroep {groepnaam} wordt gepubliceerd ✅")
+    log.info(f"Toegangsgroep {groepnaam} wordt gepubliceerd ✅")

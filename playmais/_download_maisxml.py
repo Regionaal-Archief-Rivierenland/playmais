@@ -41,10 +41,9 @@ def _download_all(page: Page, folder, toegangsgroep=None):
             log.info(f"Download van toegangsgroep '{toegangsgroep}' hervat...")
         else:
             log.info(f"Download van toegang(en) {', '.join(toegangscodes_to_be_downloaded)} hervat...")
-    else:
-        # start new download
         page.get_by_role("columnheader", name="Row header ").click(force=True) # select all
         sleep(1)
+    else: # start new download
         page.get_by_role("button", name="Bewerkingen ").click(force=True)
         sleep(3)
         page.get_by_role("menuitem", name="Exporteren (uitwisselen naar").click(force=True)

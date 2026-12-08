@@ -73,6 +73,7 @@ class Playmais():
     from ._download_maisxml import download_maisxml_van_toegangscodes, download_maisxml_van_toegangsgroep
     from ._list_toegangscodes import list_toegangscodes
     from ._list_toegangsgroepen import list_toegangsgroepen
+    from ._publiceren import publiceer_toegangscodes, publiceer_toegangsgroep
 
 
     # TODO: Why even expose this in first place if __init__ handles this?

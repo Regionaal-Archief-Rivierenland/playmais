@@ -74,6 +74,7 @@ class Playmais():
     from ._list_toegangscodes import list_toegangscodes
     from ._list_toegangsgroepen import list_toegangsgroepen
     from ._publiceren import publiceer_toegangscodes, publiceer_toegangsgroep
+    from ._otvs import maak_otv
 
 
     # TODO: Why even expose this in first place if __init__ handles this?

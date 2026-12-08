@@ -1,3 +1,4 @@
+
 import re
 import logging
 from time import sleep
@@ -131,9 +132,8 @@ def upload_maisxml(
     )
     logfile = logfile or maisxml.parent / f"{maisxml.name.split(".")[0]}.log"
     Path(logfile).write_text(logtext)
-    logtext = logtext.lower()
 
-    # these are probably not all possible error cases
+    logtext = logtext.lower()
     if (
         re.search(r"fouten: [1-9]", logtext) # e.g. "aantal fouten: 1"
         or re.search(r"\bfout\b", logtext) # e.g. "Fout:" or " fout:", but not "fouten"

@@ -1,9 +1,9 @@
 import pytest
 import playmais
 
-def test_incorrect_password(page):
+def test_incorrect_password():
     with pytest.raises(RuntimeError):
         with playmais.Playmais() as pm:
-            pm.login(page, gebruikersnaam="Incorrect", wachtwoord="Incorrect")
+            pm.login(gebruikersnaam="Incorrect", wachtwoord="Incorrect")
         
     

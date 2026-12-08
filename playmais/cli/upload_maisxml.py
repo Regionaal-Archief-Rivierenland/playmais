@@ -35,6 +35,7 @@ def main():
         help="Overschrijf bestaande inrichting",
         action="store_false",
     )
+
     args = parser.parse_args()
     with playmais.Playmais(headless=not args.no_headless) as pm:
         for file in args.files:

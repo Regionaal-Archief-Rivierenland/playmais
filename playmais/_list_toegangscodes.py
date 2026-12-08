@@ -1,6 +1,6 @@
 import logging
 import re
-from ._helpers import retry_on_playwright_error
+from ._helpers import retry_on_playwright_error, set_high_row_count
 from time import sleep
 from playwright.sync_api import Page
 
@@ -16,13 +16,8 @@ def _toegangscodes_in_table(page: Page) -> list[str]:
 def _all_toegangscodes_paginate(page: Page) -> list[str]:
     """MAIS may not be able to put all toegangscodes in a single table. Hence, we
     need to click through the different pages ("account for pagination")."""
-    # high max. since we may need to find _all_ toegangscodes
-    page.get_by_role("button", name="Acties ").click()
-    page.get_by_role("menuitem", name="Rapport indeling").hover()
-    page.get_by_role("menuitem", name="Rijen per pagina").hover()
-    page.locator("span").filter(has_text=re.compile(r"^1000$")).click()
-    sleep(1)
-
+    # expects a high max row count since we may need to find _all_ toegangscodes
+    set_high_row_count(page)
     toegangscodes = []
     volgende_btn = page.get_by_role("button", name="Volgende")
     toegangscodes.extend(_toegangscodes_in_table(page))

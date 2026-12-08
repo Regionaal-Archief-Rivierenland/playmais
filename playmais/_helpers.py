@@ -33,8 +33,17 @@ def retry_on_playwright_error(retries=8, minutes_to_sleep=3, sleep_exponent=1.2)
         return wrapper
     return decorator
 
+def set_high_row_count(page):
+    page.get_by_role("button", name="Acties ").click()
+    page.get_by_role("menuitem", name="Rapport indeling").hover()
+    page.get_by_role("menuitem", name="Rijen per pagina").hover()
+    page.locator("span").filter(has_text=re.compile(r"^1000$")).click()
+    sleep(1)
+
 def filter_op_basis_van_toegangcodes(page, toegangscodes: list[str]):
     """Filtert de tabel in Beheren > Toegangen op basis van de codes in `toegangscodes`"""
+    set_high_row_count(page)
+
     page.get_by_role("button", name="Acties ").click()
     sleep(3)
     page.locator("span").filter(has_text="Filter").click()
@@ -51,6 +60,10 @@ def filter_op_basis_van_toegangcodes(page, toegangscodes: list[str]):
     if page.locator("#toegangen_ig_ig_grid_vc").get_by_text("Er zijn geen gegevens").is_visible():
         raise ValueError(f"Toegang(en) {','.join(toegangscodes)} lijken niet te bestaan")
 
+    # select all
+    page.get_by_role("columnheader", name="Row header ").click(force=True)
+    sleep(5)
+    
 def filter_op_basis_van_toegangsgroep(page, groepnaam: str):
     """Filtert de tabel in Beheren > Toegangen op basis van de toegangsgroep-naam in `groepnaam`"""
     try:
@@ -59,4 +72,8 @@ def filter_op_basis_van_toegangsgroep(page, groepnaam: str):
     except:
         raise ValueError(f"De toegangsgroep '{groepnaam}' lijkt niet te bestaan; "
         "zie `playmais.list_toegangsgroepen()` voor alle toegangsgroepen")
+
+     # select all
+    page.get_by_role("columnheader", name="Row header ").click(force=True)
     sleep(5)
+

@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 from time import sleep
 from ._list_toegangscodes import _all_toegangscodes_paginate
-from ._helpers import retry_on_playwright_error
+from ._helpers import retry_on_playwright_error, filter_op_basis_van_toegangcodes, filter_op_basis_van_toegangsgroep
 from playwright.sync_api import Page
 
 log = logging.getLogger(__name__)
@@ -105,28 +105,13 @@ def download_maisxml_van_toegangscodes(self, toegangscodes: list[str], folder: s
     self.page.locator("div").filter(has_text=re.compile(r"^Beheren$")).click()
     self.page.get_by_role("link", name=" Toegangen Beheren van").click()
     sleep(1)
-    self.page.get_by_role("button", name="Acties ").click()
-    sleep(3)
-    self.page.locator("span").filter(has_text="Filter").click()
-    sleep(4)
-    self.page.get_by_label("Operator").select_option("REGEXP")
-    sleep(6)
-    self.page.get_by_role("textbox", name="Waarde").click()
 
-    toegangscodes_regex = "|".join(toegangscodes)
-    self.page.get_by_role("textbox", name="Waarde").fill(f"^({toegangscodes_regex})$")
-    self.page.get_by_role("button", name="Opslaan").click()
-    sleep(5)
+    filter_op_basis_van_toegangcodes(self.page, toegangscodes)
 
-    if self.page.locator("#toegangen_ig_ig_grid_vc").get_by_text("Er zijn geen gegevens").is_visible():
-        raise ValueError(f"Toegang(en) {','.join(toegangscodes)} lijken niet te bestaan")
-        
     _download_all(self.page, folder)
     log.info(f"Toegang(en) {", ".join(toegangscodes)} zijn gedownload ✅")
-    sleep(2)
     # cleanup filter we just applied
     self.page.get_by_role("button", name="Remove Filter").click()
-    sleep(1)
 
 @retry_on_playwright_error(retries=5, minutes_to_sleep=1, sleep_exponent=1)
 def download_maisxml_van_toegangsgroep(self, groepnaam: str, folder: str | Path):
@@ -138,17 +123,12 @@ def download_maisxml_van_toegangsgroep(self, groepnaam: str, folder: str | Path)
     """
     self.page.locator("div").filter(has_text=re.compile(r"^Beheren$")).click()
     self.page.get_by_role("link", name=" Toegangen Beheren van").click()
-    sleep(3)
-    try:
-        # click op de dropdown
-        self.page.get_by_label("Toegangsgroep").select_option(label=groepnaam)
-    except:
-        raise ValueError(f"De toegangsgroep '{groepnaam}' lijkt niet te bestaan; "
-        "zie `playmais.list_toegangsgroepen()` voor alle toegangsgroepen")
+    sleep(1)
 
-    sleep(5)
+    filter_op_basis_van_toegangsgroep(self.page, groepnaam)
+
     _download_all(self.page, folder, groepnaam)
     log.info(f"Toegangsgroep '{groepnaam}' is gedownload ✅")
-    # Reset toegangsgroep filter
+    # cleanup filter we just applied
     self.page.get_by_label("Toegangsgroep").select_option("")
     sleep(1)

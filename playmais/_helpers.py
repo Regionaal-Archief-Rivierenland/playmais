@@ -29,3 +29,31 @@ def retry_on_playwright_error(retries=8, minutes_to_sleep=3, sleep_exponent=1.2)
                         self.login() 
         return wrapper
     return decorator
+
+def filter_op_basis_van_toegangcodes(page, toegangscodes: list[str]):
+    """Filtert de tabel in Beheren > Toegangen op basis van de codes in `toegangscodes`"""
+    page.get_by_role("button", name="Acties ").click()
+    sleep(3)
+    page.locator("span").filter(has_text="Filter").click()
+    sleep(4)
+    page.get_by_label("Operator").select_option("REGEXP")
+    sleep(6)
+    page.get_by_role("textbox", name="Waarde").click()
+
+    toegangscodes_regex = "|".join(toegangscodes)
+    page.get_by_role("textbox", name="Waarde").fill(f"^({toegangscodes_regex})$")
+    page.get_by_role("button", name="Opslaan").click()
+    sleep(5)
+
+    if page.locator("#toegangen_ig_ig_grid_vc").get_by_text("Er zijn geen gegevens").is_visible():
+        raise ValueError(f"Toegang(en) {','.join(toegangscodes)} lijken niet te bestaan")
+
+def filter_op_basis_van_toegangsgroep(page, groepnaam: str):
+    """Filtert de tabel in Beheren > Toegangen op basis van de toegangsgroep-naam in `groepnaam`"""
+    try:
+        # click op de dropdown
+        page.get_by_label("Toegangsgroep").select_option(label=groepnaam)
+    except:
+        raise ValueError(f"De toegangsgroep '{groepnaam}' lijkt niet te bestaan; "
+        "zie `playmais.list_toegangsgroepen()` voor alle toegangsgroepen")
+    sleep(5)

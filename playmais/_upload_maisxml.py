@@ -56,7 +56,7 @@ def _start_new_upload(
     upload_toast = page.locator(".toast", has_text=re.compile(f"Bezig met importeren van {maisxml.name}"))
     upload_toast.wait_for(timeout=3_000_000) # hence we wait for ± an hour max
     if not upload_toast.is_visible():
-        log.error(f"Error tijdens het uploaden van {maisxml.name} (is {maisxml.name} te groot?)")
+        log.error(f"Error tijdens upload van {maisxml.name} (is {maisxml.name} te groot?)")
         return False
     log.info(f"Upload van {maisxml.name} is geslaagd")
     log.info("Wachten tot MAIS de XML heeft verwerkt...")
@@ -143,7 +143,7 @@ def upload_maisxml(
         or "ora-" in logtext
     ):
         warning = (
-            f"uploaden van {maisxml} gaf foutmelding ORA-01555, wat meestal "
+            f"upload van {maisxml} gaf foutmelding ORA-01555, wat meestal "
             "betekent dat er data verloren is gegaan.\n "
             "Hint: Soms werkt het om de toegang kleiner te maken"
             if "ora-01555" in logtext

@@ -36,6 +36,11 @@ def maak_otv(self, naam: str, archiefvormer: str):
     self.page.get_by_role("textbox", name="Omschrijving (Waarde").fill(naam)
     self.page.get_by_role("button", name="Ontvangst aanmaken").click()
     ftp_button = self.page.get_by_role("button", name="FTP: Maak upload-map")
-    ftp_button.wait_for(timeout=10_000)
+    try:
+        ftp_button.wait_for(timeout=12_000)
+    except PlaywrightError: # pretty sure this can fail randomly; retry if so
+        self.page.reload()
+        ftp_button.wait_for(timeout=12_000)
+
     ftp_button.click()
     log.info(f"OTV '{naam}' aangemaakt ✅")

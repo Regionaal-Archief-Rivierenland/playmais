@@ -98,14 +98,18 @@ def download_maisxml_van_toegangscodes(self, toegangscodes: list[str], folder: s
     self.page.get_by_role("link", name=" Toegangen Beheren van").click()
     sleep(1)
 
+    batch_size = 50
     # MAIS can't handle long regexes, so we need to batch our downloads
     log.info(f"Toegang(en) {', '.join(toegangscodes)} aan het downloaden...")
-    for batch in itertools.batched(toegangscodes, 50):
+    for batch_idx, batch in enumerate(itertools.batched(toegangscodes, batch_size)):
         filter_op_basis_van_toegangcodes(self.page, batch)
         _download_all(self.page, folder)
         # cleanup filter we just applied
         self.page.get_by_role("button", name="Remove Filter").click()
         sleep(1)
+
+        if len(toegangscodes) > batch_size:
+            log.info(f"{(batch_size * batch_idx) + len(batch)}/{len(toegangscodes)} toegangen gedownload")
 
     log.info(f"Toegang(en) {", ".join(toegangscodes)} zijn gedownload ✅")
 

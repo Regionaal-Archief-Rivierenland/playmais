@@ -1,6 +1,7 @@
 import logging
 import re
 import zipfile
+import itertools
 from pathlib import Path
 from time import sleep
 from ._list_toegangscodes import _all_toegangscodes_paginate
@@ -13,7 +14,8 @@ log = logging.getLogger(__name__)
 # FIXME: in obscure cases, a user (including RAR_ARA) may lack the required
 # persmission to _see_ a toegang (at least on the Beheren page). These cases can
 # be caught if you check the downloaded results
-def _download_all(page: Page, folder, toegangsgroep=None):
+@retry_on_playwright_error(retries=5, minutes_to_sleep=1, sleep_exponent=1)
+def _download_all(page: Page, folder):
     """Download alle toegang door ze allemaal tegelijk te selecteren"""
     folder = Path(folder)
     if folder.exists() and not folder.is_dir():
@@ -35,20 +37,13 @@ def _download_all(page: Page, folder, toegangsgroep=None):
     )
 
     if export_toast.count():
-        if toegangsgroep:
-            log.info(f"Download van toegangsgroep '{toegangsgroep}' hervat...")
-        else:
-            log.info(f"Download van toegang(en) {', '.join(toegangscodes_to_be_downloaded)} hervat...")
+        log.info(f"Download hervat")
     else: # start new download
         page.get_by_role("button", name="Bewerkingen ").click(force=True)
         sleep(3)
         page.get_by_role("menuitem", name="Exporteren (uitwisselen naar").click(force=True)
         sleep(4)
         page.get_by_role("button", name="OK").click(force=True)
-        if toegangsgroep:
-            log.info(f"Toegangsgroep '{toegangsgroep}' aan het downloaden...")
-        else:
-            log.info(f"Toegang(en) {', '.join(toegangscodes_to_be_downloaded)} aan het downloaden...")
 
     # wait for toast to show up
     export_toast.wait_for(timeout=20_000) # wait 20s max
@@ -88,7 +83,6 @@ def _download_all(page: Page, folder, toegangsgroep=None):
     except:
         pass
 
-@retry_on_playwright_error(retries=5, minutes_to_sleep=1, sleep_exponent=1)
 def download_maisxml_van_toegangscodes(self, toegangscodes: list[str], folder: str | Path):
     """Download MAIS XML van de gegeven toegangscodes.
 
@@ -104,14 +98,17 @@ def download_maisxml_van_toegangscodes(self, toegangscodes: list[str], folder: s
     self.page.get_by_role("link", name=" Toegangen Beheren van").click()
     sleep(1)
 
-    filter_op_basis_van_toegangcodes(self.page, toegangscodes)
+    # MAIS can't handle long regexes, so we need to batch our downloads
+    log.info(f"Toegang(en) {', '.join(toegangscodes)} aan het downloaden...")
+    for batch in itertools.batched(toegangscodes, 50):
+        filter_op_basis_van_toegangcodes(self.page, batch)
+        _download_all(self.page, folder)
+        # cleanup filter we just applied
+        self.page.get_by_role("button", name="Remove Filter").click()
+        sleep(1)
 
-    _download_all(self.page, folder)
     log.info(f"Toegang(en) {", ".join(toegangscodes)} zijn gedownload ✅")
-    # cleanup filter we just applied
-    self.page.get_by_role("button", name="Remove Filter").click()
 
-@retry_on_playwright_error(retries=5, minutes_to_sleep=1, sleep_exponent=1)
 def download_maisxml_van_toegangsgroep(self, groepnaam: str, folder: str | Path):
     """Download alle MAIS XML uit een bepaalde toegangsgroep.
 
@@ -124,8 +121,10 @@ def download_maisxml_van_toegangsgroep(self, groepnaam: str, folder: str | Path)
     sleep(1)
 
     filter_op_basis_van_toegangsgroep(self.page, groepnaam)
+    page.get_by_role("button", name="Remove Filter").click()
 
-    _download_all(self.page, folder, groepnaam)
+    log.info(f"Toegangsgroep '{toegangsgroep}' aan het downloaden...")
+    _download_all(self.page, folder)
     log.info(f"Toegangsgroep '{groepnaam}' is gedownload ✅")
     # cleanup filter we just applied
     self.page.get_by_label("Toegangsgroep").select_option("")

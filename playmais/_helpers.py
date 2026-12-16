@@ -1,5 +1,6 @@
 import functools
 import logging
+import re
 from time import sleep
 from playwright.sync_api import Error as PlaywrightError
 

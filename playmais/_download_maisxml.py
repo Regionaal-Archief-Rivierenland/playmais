@@ -9,12 +9,10 @@ from playwright.sync_api import Page
 
 log = logging.getLogger(__name__)
 
-# TODO: now that we know what toegangscodes are in a toegangsgroep, we can actually resume downloads!
 
 # FIXME: in obscure cases, a user (including RAR_ARA) may lack the required
 # persmission to _see_ a toegang (at least on the Beheren page). These cases can
 # be caught if you check the downloaded results
-# FIXME: this may download the wrong thing if multiple downloads toast are present
 def _download_all(page: Page, folder, toegangsgroep=None):
     """Download alle toegang door ze allemaal tegelijk te selecteren"""
     folder = Path(folder)
@@ -83,14 +81,13 @@ def _download_all(page: Page, folder, toegangsgroep=None):
     # good habit to close things
     sleep(5)
     try:
-        # this is a best effor currently because there can be any number of close
+        # this is a best effort currently because there can be any number of close
         # buttons, not all of which have something to do with this download
         # session
         page.get_by_role("button", name="×").click()
     except:
         pass
 
-# FIXME: account for pagination
 @retry_on_playwright_error(retries=5, minutes_to_sleep=1, sleep_exponent=1)
 def download_maisxml_van_toegangscodes(self, toegangscodes: list[str], folder: str | Path):
     """Download MAIS XML van de gegeven toegangscodes.

@@ -99,6 +99,10 @@ def download_maisxml_van_toegangscodes(self, toegangscodes: list[str], folder: s
         toegangscodes (list[str]): lijst van toegangscodes om te downloaden
         folder (str | Path): Folder om de MAIS XML in te downloaden
     """
+    if len(toegangscodes) == 0:
+        log.warn("Geen toegangscodes opgegeven om te downloaden")
+        return
+
     self.page.locator("div").filter(has_text=re.compile(r"^Beheren$")).click()
     self.page.get_by_role("link", name=" Toegangen Beheren van").click()
     sleep(1)

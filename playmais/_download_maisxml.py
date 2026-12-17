@@ -2,6 +2,7 @@ import logging
 import re
 import zipfile
 import itertools
+from more_itertools import constrained_batches
 from pathlib import Path
 from time import sleep
 from ._list_toegangscodes import _all_toegangscodes_paginate
@@ -98,18 +99,20 @@ def download_maisxml_van_toegangscodes(self, toegangscodes: list[str], folder: s
     self.page.get_by_role("link", name=" Toegangen Beheren van").click()
     sleep(1)
 
-    batch_size = 50
     # MAIS can't handle long regexes, so we need to batch our downloads
     log.info(f"Toegang(en) {', '.join(toegangscodes)} aan het downloaden...")
-    for batch_idx, batch in enumerate(itertools.batched(toegangscodes, batch_size)):
+    batches_downloaded = 0 
+    # ensure that when concatenated, the batches of strings don't exceed a length (accounting for a 1-char sep)
+    for batch in constrained_batches(toegangscodes, 500, get_len=lambda s: len(s) + 1):
         filter_op_basis_van_toegangcodes(self.page, batch)
         _download_all(self.page, folder)
         # cleanup filter we just applied
         self.page.get_by_role("button", name="Remove Filter").click()
         sleep(1)
 
+        batches_downloaded += len(batch)
         if len(toegangscodes) > batch_size:
-            log.info(f"{(batch_size * batch_idx) + len(batch)}/{len(toegangscodes)} toegangen gedownload")
+            log.info(f"{batches_downloaded}/{len(toegangscodes)} toegangen gedownload")
 
     log.info(f"Toegang(en) {", ".join(toegangscodes)} zijn gedownload ✅")
 

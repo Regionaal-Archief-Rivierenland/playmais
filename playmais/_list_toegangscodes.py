@@ -39,6 +39,8 @@ def list_toegangscodes(self, groepnaam: Optional[str | None] = None) -> list[str
     Args: groepnaam (Optional[str | None]): Wanneer je dit leeg laat, krijg alle
        bestaande toegangsgroepen terug.
 
+    Returns:
+        list[str]: Lijst van alle gevonden toegangscodes
     """
     self.page.locator("div").filter(has_text=re.compile("^Beheren$")).click()
     self.page.get_by_role("link", name=" Toegangen Beheren van").click()

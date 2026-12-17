@@ -72,7 +72,7 @@ class Playmais():
         self.page.reload()
 
     from ._upload_maisxml import upload_maisxml
-    from ._download_maisxml import download_maisxml_van_toegangscodes, download_maisxml_van_toegangsgroep
+    from ._download_maisxml import download_maisxml_van_toegangscodes, download_maisxml_van_toegangsgroep, _download_all
     from ._list_toegangscodes import list_toegangscodes
     from ._list_toegangsgroepen import list_toegangsgroepen
     from ._publiceren import publiceer_toegangscodes, publiceer_toegangsgroep

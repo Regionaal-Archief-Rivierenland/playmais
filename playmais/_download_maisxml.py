@@ -114,7 +114,7 @@ def download_maisxml_van_toegangscodes(self, toegangscodes: list[str], folder: s
         sleep(1)
 
         batches_downloaded += len(batch)
-        if len(toegangscodes) > batch_size:
+        if len(batches) > 1:
             log.info(f"{batches_downloaded}/{len(toegangscodes)} toegangen gedownload")
 
     log.info(f"Toegang(en) {", ".join(toegangscodes)} zijn gedownload ✅")

@@ -29,7 +29,7 @@ def retry_on_playwright_error(retries=8, minutes_to_sleep=3, sleep_exponent=1.2)
                     )
                     sleep(60 * retry_after_mins)
                     # login again, to be safe
-                    if f.__name__ != "login": # when decorating login, let `try: f(...)` handle retries
+                    if f.__name__ != "login": # when decorating login(), let `try: f(...)` handle retries
                         self.login() 
         return wrapper
     return decorator

@@ -123,6 +123,9 @@ def upload_maisxml(
         voortang = re.search(r"Voortgang:.*resterend", upload_toast.inner_text())
         print(f"\033[K{voortang.group() if voortang else ''}", end="\r", flush=True)
 
+    # reset line
+    print("\033[K", end="")
+
     sleep(7)
     logtext = (
         self.page.locator('iframe[title="Logging"]')

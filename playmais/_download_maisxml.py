@@ -12,9 +12,12 @@ from playwright.sync_api import Page
 log = logging.getLogger(__name__)
 
 
+# TODO: add an optional (?) topsoort filter. Relevant for e.g. avoiding duplicates when doing a complete backup
+
 # FIXME: in obscure cases, a user (including RAR_ARA) may lack the required
 # persmission to _see_ a toegang (at least on the Beheren page). These cases can
 # be caught if you check the downloaded results
+
 # we need the `self` because retry_on_playwright_error depends on it
 @retry_on_playwright_error(retries=5, minutes_to_sleep=1, sleep_exponent=1)
 def _download_all(self, folder):

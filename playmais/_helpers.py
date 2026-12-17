@@ -35,6 +35,7 @@ def retry_on_playwright_error(retries=8, minutes_to_sleep=3, sleep_exponent=1.2)
     return decorator
 
 def set_high_row_count(page):
+    self.page.locator("#t_Button_navControl").press("Tab") # "reset" focus
     page.get_by_role("button", name="Acties ").click()
     page.get_by_role("menuitem", name="Rapport indeling").hover()
     page.get_by_role("menuitem", name="Rijen per pagina").hover()
@@ -44,7 +45,7 @@ def set_high_row_count(page):
 def filter_op_basis_van_toegangcodes(page, toegangscodes: list[str]):
     """Filtert de tabel in Beheren > Toegangen op basis van de codes in `toegangscodes`"""
     set_high_row_count(page)
-
+    self.page.locator("#t_Button_navControl").press("Tab") # "reset" focus
     page.get_by_role("button", name="Acties ").click()
     sleep(3)
     page.locator("span").filter(has_text="Filter").click()

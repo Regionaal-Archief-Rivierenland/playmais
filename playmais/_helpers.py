@@ -35,8 +35,17 @@ def retry_on_playwright_error(retries=8, minutes_to_sleep=3, sleep_exponent=1.2)
     return decorator
 
 def set_high_row_count(page):
+    page.locator(".t-Region-title").first.dblclick()
     page.locator("#t_Button_navControl").press("Tab") # "reset" focus
-    page.get_by_role("button", name="Acties ").click()
+
+    try:
+        page.get_by_role("button", name="Acties ").click()
+    except:
+        try:
+            page.locator("#R3050761658931175626_actions_button").click()
+        except:
+            page.locator("#toegangen_ig_ig_toolbar_actions_button").click()
+
     page.get_by_role("menuitem", name="Rapport indeling").hover()
     page.get_by_role("menuitem", name="Rijen per pagina").hover()
     page.locator("span").filter(has_text=re.compile(r"^1000$")).click()

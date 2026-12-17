@@ -15,19 +15,20 @@ log = logging.getLogger(__name__)
 # FIXME: in obscure cases, a user (including RAR_ARA) may lack the required
 # persmission to _see_ a toegang (at least on the Beheren page). These cases can
 # be caught if you check the downloaded results
+# we need the `self` because retry_on_playwright_error depends on it
 @retry_on_playwright_error(retries=5, minutes_to_sleep=1, sleep_exponent=1)
-def _download_all(page: Page, folder):
+def _download_all(self, folder):
     """Download alle toegang door ze allemaal tegelijk te selecteren"""
     folder = Path(folder)
     if folder.exists() and not folder.is_dir():
         raise ValueError(f"{folder} exists but is not a directory")
 
     # close all toast with status "finished", as they can obfuscate the export button
-    for toast in page.locator(".toast", has_text=re.compile("Gereed")).all():
+    for toast in self.page.locator(".toast", has_text=re.compile("Gereed")).all():
         toast.get_by_role("button", name="×").click()
         log.info(f"Toast van een oude download sessie gesloten")
 
-    toegangscodes_to_be_downloaded = _all_toegangscodes_paginate(page) # NOTE: sets a high row count
+    toegangscodes_to_be_downloaded = _all_toegangscodes_paginate(self.page) # NOTE: sets a high row count
     # Is one of the toegangscodes to be downloaded present in the body of the toast?
     # If so, we can resume a previous export
     export_toast = page.locator(
@@ -40,11 +41,11 @@ def _download_all(page: Page, folder):
     if export_toast.count():
         log.info(f"Download hervat")
     else: # start new download
-        page.get_by_role("button", name="Bewerkingen ").click(force=True)
+        self.page.get_by_role("button", name="Bewerkingen ").click(force=True)
         sleep(3)
-        page.get_by_role("menuitem", name="Exporteren (uitwisselen naar").click(force=True)
+        self.page.get_by_role("menuitem", name="Exporteren (uitwisselen naar").click(force=True)
         sleep(4)
-        page.get_by_role("button", name="OK").click(force=True)
+        self.page.get_by_role("button", name="OK").click(force=True)
 
     # wait for toast to show up
     export_toast.wait_for(timeout=20_000) # wait 20s max
@@ -54,13 +55,13 @@ def _download_all(page: Page, folder):
     while export_toast.count() and "Gereed" not in export_toast.inner_text():
         voortang = re.search(r"(Voortgang:.*)|(Exporteren van.*)", export_toast.inner_text())
         print(f"\033[K{voortang.group() if voortang else ''}", end="\r", flush=True)
-        page.reload()
+        self.page.reload()
         sleep(20)
 
     # click available download links
-    links = page.get_by_role("link", name=re.compile(r"^\[.*Download exportbestand "))
+    links = self.page.get_by_role("link", name=re.compile(r"^\[.*Download exportbestand "))
     for link in links.all():
-        with page.expect_download() as download_info:
+        with self.page.expect_download() as download_info:
             link.click()
 
         download = download_info.value
@@ -80,7 +81,7 @@ def _download_all(page: Page, folder):
         # this is a best effort currently because there can be any number of close
         # buttons, not all of which have something to do with this download
         # session
-        page.get_by_role("button", name="×").click()
+        self.page.get_by_role("button", name="×").click()
     except:
         pass
 
@@ -105,7 +106,7 @@ def download_maisxml_van_toegangscodes(self, toegangscodes: list[str], folder: s
     # ensure that when concatenated, the batches of strings don't exceed a length (accounting for a 1-char sep)
     for batch in constrained_batches(toegangscodes, 500, get_len=lambda s: len(s) + 1):
         filter_op_basis_van_toegangcodes(self.page, batch)
-        _download_all(self.page, folder)
+        self._download_all(folder)
         # cleanup filter we just applied
         self.page.get_by_role("button", name="Remove Filter").click()
         sleep(1)
@@ -131,7 +132,7 @@ def download_maisxml_van_toegangsgroep(self, groepnaam: str, folder: str | Path)
     page.get_by_role("button", name="Remove Filter").click()
 
     log.info(f"Toegangsgroep '{toegangsgroep}' aan het downloaden...")
-    _download_all(self.page, folder)
+    self._download_all(folder)
     log.info(f"Toegangsgroep '{groepnaam}' is gedownload ✅")
     # cleanup filter we just applied
     self.page.get_by_label("Toegangsgroep").select_option("")

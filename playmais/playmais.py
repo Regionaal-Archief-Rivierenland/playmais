@@ -3,7 +3,7 @@ import getpass
 import sys
 import os
 import weakref
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import sync_playwright, expect, Page
 from ._helpers import retry_on_playwright_error
 
 log = logging.getLogger(__name__)
@@ -42,6 +42,8 @@ class Playmais():
     Args:
         browser[Optional]: use this to change e.g. screensize
     """
+    page: Page
+
     def __init__(self, username: Optional[str] = None, password: Optional[str] = None, headless=True, browser=None, context_kwargs=None):
         self._playwright = sync_playwright().start()
         self.browser = browser if browser else self._playwright.chromium.launch(headless=headless)

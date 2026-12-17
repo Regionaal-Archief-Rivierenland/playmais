@@ -31,11 +31,12 @@ def _download_all(self, folder):
     toegangscodes_to_be_downloaded = _all_toegangscodes_paginate(self.page) # NOTE: sets a high row count
     # Is one of the toegangscodes to be downloaded present in the body of the toast?
     # If so, we can resume a previous export
-    export_toast = page.locator(
-        ".toast-message",
-        has_text=re.compile(
-            rf'Exporteren van \w+ "({"|".join(toegangscodes_to_be_downloaded)}) '
-        ),
+    codes_regex = f"({'|'.join(toegangscodes_to_be_downloaded)})"
+    toast = self.page.locator(".toast-message")
+    normale_toegang_regex = re.compile(rf'Exporteren van \w+ "{codes_regex}\b')
+    scantoegang_regex = re.compile(rf'scantoegang.*\b{codes_regex}"')
+    export_toast = toast.filter(has_text=normale_toegang_regex).or_(
+        toast.filter(has_text=scantoegang_regex)
     )
 
     if export_toast.count():

@@ -17,12 +17,7 @@ def _toegangscodes_in_table(page: Page) -> list[str]:
 def _all_toegangscodes_paginate(page: Page) -> list[str]:
     """MAIS may not be able to put all toegangscodes in a single table. Hence, we
     need to click through the different pages ("account for pagination")."""
-    try:
-        # expects a high max row count since we may need to find _all_ toegangscodes
-        set_high_row_count(page)
-    except PlaywrightError:
-        # kind of a best effort, since I don't think we strictly need the high row count
-        log.info("maximaal aantal rijen aanpassen is niet geslaagd")
+    set_high_row_count(page)
 
     toegangscodes = []
     volgende_btn = page.get_by_role("button", name="Volgende")

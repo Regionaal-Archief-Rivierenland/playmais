@@ -42,9 +42,8 @@ def set_high_row_count(page):
     page.locator("span").filter(has_text=re.compile(r"^1000$")).click()
     sleep(1)
 
-def filter_op_basis_van_toegangcodes(page, toegangscodes: list[str]):
+def filter_op_basis_van_toegangcodes(page, toegangscodes: list[str]) -> None:
     """Filtert de tabel in Beheren > Toegangen op basis van de codes in `toegangscodes`"""
-    set_high_row_count(page)
     page.locator("#t_Button_navControl").press("Tab") # "reset" focus
     page.get_by_role("button", name="Acties ").click()
     sleep(3)
@@ -66,7 +65,7 @@ def filter_op_basis_van_toegangcodes(page, toegangscodes: list[str]):
     page.get_by_role("columnheader", name="Row header ").click(force=True)
     sleep(5)
     
-def filter_op_basis_van_toegangsgroep(page, groepnaam: str):
+def filter_op_basis_van_toegangsgroep(page, groepnaam: str) -> None:
     """Filtert de tabel in Beheren > Toegangen op basis van de toegangsgroep-naam in `groepnaam`"""
     try:
         # click op de dropdown

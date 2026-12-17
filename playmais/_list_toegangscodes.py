@@ -3,6 +3,7 @@ import re
 from ._helpers import retry_on_playwright_error, set_high_row_count
 from time import sleep
 from playwright.sync_api import Page
+from playwright.sync_api import Error as PlaywrightError
 
 log = logging.getLogger(__name__)
 
@@ -16,8 +17,13 @@ def _toegangscodes_in_table(page: Page) -> list[str]:
 def _all_toegangscodes_paginate(page: Page) -> list[str]:
     """MAIS may not be able to put all toegangscodes in a single table. Hence, we
     need to click through the different pages ("account for pagination")."""
-    # expects a high max row count since we may need to find _all_ toegangscodes
-    set_high_row_count(page)
+    try:
+        # expects a high max row count since we may need to find _all_ toegangscodes
+        set_high_row_count(page)
+    except PlaywrightError:
+        # kind of a best effort, since I don't think we strictly need the high row count
+        log.info("maximaal aantal rijen aanpassen is niet geslaagd")
+
     toegangscodes = []
     volgende_btn = page.get_by_role("button", name="Volgende")
     toegangscodes.extend(_toegangscodes_in_table(page))

@@ -111,7 +111,7 @@ def download_maisxml_van_toegangscodes(self, toegangscodes: list[str], folder: s
     batches_downloaded = 0
     # MAIS can't handle long regexes, so we need to batch our downloads
     # ensure that when concatenated, the batches of strings don't exceed a length (accounting for a 1-char sep)
-    batches = list(constrained_batches(toegangscodes, 510, get_len=lambda s: len(s) + 1))
+    batches = list(constrained_batches(toegangscodes, 500, get_len=lambda s: len(s) + 1))
     for batch in batches:
         filter_op_basis_van_toegangcodes(self.page, batch)
         self._download_all(folder)

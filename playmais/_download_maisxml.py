@@ -66,7 +66,9 @@ def _download_all(self, folder):
     print("\033[K", end="", flush=True)
 
     # click available download links
+    sleep(1)
     links = self.page.get_by_role("link", name=re.compile(r"^\[.*Download exportbestand "))
+    sleep(1)
     for link in links.all():
         with self.page.expect_download() as download_info:
             link.click()

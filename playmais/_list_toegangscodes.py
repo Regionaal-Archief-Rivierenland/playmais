@@ -24,7 +24,11 @@ def _all_toegangscodes_paginate(page: Page) -> list[str]:
     toegangscodes.extend(_toegangscodes_in_table(page))
     while volgende_btn.is_enabled():
         volgende_btn.click()
-        sleep(4)
+        # wait for spinner to come up and disappear
+        page.locator(".u-Processing-spinner").first.wait_for(state="attached")
+        for spinner in page.locator(".u-Processing-spinner").all():
+            spinner.wait_for(state="detached")
+
         toegangscodes.extend(_toegangscodes_in_table(page))
 
     return toegangscodes

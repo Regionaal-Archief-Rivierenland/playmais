@@ -36,7 +36,7 @@ def _download_all(self, folder):
     # If so, we can resume a previous export
     codes_regex = f"({'|'.join(toegangscodes_to_be_downloaded)})"
     toast = self.page.locator(".toast-message")
-    normale_toegang_regex = re.compile(rf'Exporteren van \w+ "{codes_regex}\b')
+    normale_toegang_regex = re.compile(rf'Exporteren van ( \w+)+ "{codes_regex}\b')
     scantoegang_regex = re.compile(rf'scantoegang.*\b{codes_regex}"')
     export_toast = toast.filter(has_text=normale_toegang_regex).or_(
         toast.filter(has_text=scantoegang_regex)

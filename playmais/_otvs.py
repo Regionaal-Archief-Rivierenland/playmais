@@ -46,9 +46,11 @@ def navigate_to_otv(self, otv_code):
     
     sleep(5)
 
-# TODO: return OTV ID
 def maak_otv(self, naam: str, archiefvormer: str):
     """Maak een nieuwe OTV aan.
+
+    Returns:
+        str: ID van de OTV die net is aangemaakt
 
     Raises:
         ValueError: Archiefvormer `archievormer` staat niet in de lijst van opties 
@@ -86,4 +88,7 @@ def maak_otv(self, naam: str, archiefvormer: str):
 
     ftp_button.click()
     self.page.get_by_text("FTP-server", exact=True).wait_for()
-    log.info(f"OTV '{naam}' aangemaakt ✅")
+    otv_id = self.page.locator("#P71_ONTVANGSTCODE_DISPLAY").inner_text()
+    log.info(f"'{otv_id}' aangemaakt ✅")
+    return otv_id
+

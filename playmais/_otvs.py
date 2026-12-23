@@ -6,6 +6,44 @@ from playwright.sync_api import Error as PlaywrightError
 
 log = logging.getLogger(__name__)
 
+def navigate_to_otv(self, otv_code):
+    """Navigaar naar OTV met ID `otv_code`"""
+    # navigate to right page if not already
+    if not self.page.locator("span.t-Breadcrumb-label", has_text="Ingest").count():
+        self.page.get_by_role("treeitem", name="Importeren").click()
+        self.page.get_by_role("treeitem", name="Ingest").click()
+
+    # for this to work reliably, we need to remove focus
+    self.page.locator(".t-Region-title").first.dblclick()
+    self.page.locator("#t_Button_navControl").press("Tab")
+    log.info(f"Navigating to {otv_code}")
+    # reset the searchbox filters
+    sleep(2)
+    self.page.get_by_role("button", name="Acties ").click()
+    sleep(3)
+    self.page.locator("span").filter(has_text="Reset").click()
+    self.page.get_by_role("button", name="Toepassen").click()
+    sleep(3)
+    # remove default filter
+    self.page.locator(".a-IRR-controls-cell.a-IRR-controls-cell--remove").first.click()
+    self.page.locator(".u-Processing-spinner").first.wait_for(state="attached")
+    for spinner in self.page.locator(".u-Processing-spinner").all():
+        spinner.wait_for(state="detached")
+
+    # search for OTV
+    searchbox = self.page.get_by_role("textbox", name="Zoek rapport")
+    searchbox.click()
+    searchbox.fill(otv_code)
+    searchbox.press("Enter")
+
+    otv = self.page.get_by_role("cell", name="Code").filter(
+        has_text=re.compile(rf"\b{otv_code}\b")
+    )
+    otv.wait_for()
+    otv.click()
+    
+    sleep(5)
+
 # TODO: return OTV ID
 def maak_otv(self, naam: str, archiefvormer: str):
     """Maak een nieuwe OTV aan.

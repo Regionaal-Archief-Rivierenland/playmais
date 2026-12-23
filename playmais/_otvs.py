@@ -6,18 +6,20 @@ from playwright.sync_api import Error as PlaywrightError
 
 log = logging.getLogger(__name__)
 
+# TODO: return OTV ID
 def maak_otv(self, naam: str, archiefvormer: str):
     """Maak een nieuwe OTV aan.
 
     Raises:
-        ValueError: Archiefvormer `archievormer` staat niet in de lijst van mogelijkheden 
+        ValueError: Archiefvormer `archievormer` staat niet in de lijst van opties 
     """
-    self.page.get_by_role("link", name=" Importeren Importeren van").click()
-    self.page.get_by_role("link", name=" Ingest Neem nieuw ontvangen").click()
+    self.page.get_by_role("treeitem", name="Importeren").click()
+    self.page.get_by_role("treeitem", name="Ingest").click()
     self.page.get_by_role("button", name="Nieuwe ontvangst").click()
 
     self.page.locator(".selectize-input").click()
     sleep(2)
+    # NOTE: this is a weird thing towards the bottom of the page, not the actual dropdown
     possible_archiefvormers = [
         archiefvormer.text_content()
         for archiefvormer in self.page.locator(

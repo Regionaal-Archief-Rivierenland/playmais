@@ -46,7 +46,7 @@ def navigate_to_otv(self, otv_code):
     
     sleep(5)
 
-def maak_otv(self, naam: str, archiefvormer: str):
+def maak_otv(self, omschrijving: str, archiefvormer: str) -> str:
     """Maak een nieuwe OTV aan.
 
     Returns:
@@ -75,9 +75,9 @@ def maak_otv(self, naam: str, archiefvormer: str):
         )
     self.page.get_by_text(archiefvormer).click()
 
-    # enter OTV name
+    # enter OTV omschrijving
     self.page.get_by_role("textbox", name="Omschrijving (Waarde").click()
-    self.page.get_by_role("textbox", name="Omschrijving (Waarde").fill(naam)
+    self.page.get_by_role("textbox", name="Omschrijving (Waarde").fill(omschrijving)
     self.page.get_by_role("button", name="Ontvangst aanmaken").click()
     ftp_button = self.page.get_by_role("button", name="FTP: Maak upload-map")
     try:

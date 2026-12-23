@@ -45,4 +45,5 @@ def maak_otv(self, naam: str, archiefvormer: str):
         ftp_button.wait_for(timeout=12_000)
 
     ftp_button.click()
+    self.page.get_by_text("FTP-server", exact=True).wait_for()
     log.info(f"OTV '{naam}' aangemaakt ✅")

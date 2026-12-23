@@ -2,7 +2,9 @@
 
 from time import sleep
 import logging
+import re
 from playwright.sync_api import Error as PlaywrightError
+from ._helpers import retry_on_playwright_error
 
 log = logging.getLogger(__name__)
 

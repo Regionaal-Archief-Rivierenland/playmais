@@ -57,7 +57,7 @@ def list_toegangscodes(self, groepnaam: Optional[str | None] = None) -> list[str
             "zie `list_toegangsgroepen()` voor alle toegangsgroepen"
         )
     # TODO: try to minimize sleep time
-    toegangscodes = _all_toegangscodes_paginate(self.page)
+    toegangscodes = self._all_toegangscodes_paginate()
     # TODO: is this log useful at all?
     log.info(
         f"{len(toegangscodes)} toegangscodes gevonden{' in ' + groepnaam if groepnaam else ''}"

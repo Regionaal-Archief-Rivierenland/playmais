@@ -124,7 +124,7 @@ def maak_digidoc_registraties(self, otv_code: str):
         sleep(20)
 
     digidoc_btn.click()
-    log.info(f"Digidoc registraties aan het maken voor {otv_id}...")
+    log.info(f"Digidoc registraties aan het maken voor {otv_code}...")
 
     digidoc_toast = self.page.locator(".toast", has_text=re.compile(f"Vul digitale ontvangst obv"))
     while digidoc_toast.count() and not re.search(r"Fout|Afgehandeld", digidoc_toast.inner_text()):

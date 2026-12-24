@@ -10,7 +10,7 @@ log = logging.getLogger(__name__)
 
 def _ftp_overzetten(page, otv_id):
     """Enter OTV, and trigger 'FTP: Overzetten' if present"""
-    log.info(f"{otv_id}: Searching for 'FTP: Overzetten'")
+   
     sleep(1)
     reload_btn = page.get_by_role("button", name="FTP: Pagina herladen")
     if reload_btn.count() > 0:
@@ -18,12 +18,13 @@ def _ftp_overzetten(page, otv_id):
         sleep(1)
 
     if page.get_by_role("button", name="FTP: Overzetten").count() > 0:
+        log.info(f"{otv_id}: op 'FTP: Overzetten' knop gedrukt")
         page.get_by_role("button", name="FTP: Overzetten").click()
         sleep(3)
 
 def navigate_to_otv(self, otv_code):
     """Navigaar naar OTV met ID `otv_code`"""
-    log.info(f"Navigating to {otv_code}")
+    log.info(f"Pagina {otv_code} wordt geopend...")
 
     # navigate to right page if not already
     if not self.page.locator("span.t-Breadcrumb-label", has_text="Ingest").count():
@@ -116,10 +117,10 @@ def maak_digidoc_registraties(self, otv_code: str):
     if reload_btn.count() > 0:
         _ftp_overzetten(self.page, otv_code)
 
+    log.info("Wachten op digidoc-knop")
     digidoc_btn = self.page.get_by_role("button", name="FTP: Maak Digidoc-registraties")
     while not digidoc_btn.count():
         reload_btn.click()
-        log.info(f"Nog geen digidoc-knop gevonden in {otv_code}")
         sleep(20)
 
     digidoc_btn.click()

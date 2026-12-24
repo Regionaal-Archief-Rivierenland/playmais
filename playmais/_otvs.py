@@ -106,11 +106,17 @@ def maak_otv(self, omschrijving: str, archiefvormer: str) -> str:
 
 def maak_digidoc_registraties(self, otv_code: str):
     self.navigate_to_otv(otv_code)
-    _ftp_overzetten(self.page, otv_code)
 
-    reload_btn = page.get_by_role("button", name="FTP: Pagina herladen")
-    reload_btn.click()
-    digidoc_btn = page.get_by_role("button", name="FTP: Maak Digidoc-registraties")
+    if self.page.locator("h2", has_text="Verwerkingsmodel").count():
+        log.info("Digidoc registraties zijn al aangemaakt")
+        return True
+
+    # TODO: a lot here assumes state; don't
+    reload_btn = self.page.get_by_role("button", name="FTP: Pagina herladen")
+    if reload_btn.count() > 0:
+        _ftp_overzetten(self.page, otv_code)
+
+    digidoc_btn = self.page.get_by_role("button", name="FTP: Maak Digidoc-registraties")
     while not digidoc_btn.count():
         reload_btn.click()
         log.info(f"Nog geen digidoc-knop gevonden in {otv_id}")

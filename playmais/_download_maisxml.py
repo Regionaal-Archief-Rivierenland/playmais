@@ -5,7 +5,6 @@ import itertools
 from more_itertools import constrained_batches
 from pathlib import Path
 from time import sleep
-from ._list_toegangscodes import _all_toegangscodes_paginate
 from ._helpers import retry_on_playwright_error, filter_op_basis_van_toegangcodes, filter_op_basis_van_toegangsgroep
 from playwright.sync_api import Page
 
@@ -31,7 +30,7 @@ def _download_all(self, folder):
         toast.get_by_role("button", name="×").click()
         log.info(f"Toast van een oude download sessie gesloten")
 
-    toegangscodes_to_be_downloaded = _all_toegangscodes_paginate(self.page) # NOTE: sets a high row count
+    toegangscodes_to_be_downloaded = self._all_toegangscodes_paginate() # NOTE: sets a high row count
     # Is one of the toegangscodes to be downloaded present in the body of the toast?
     # If so, we can resume a previous export
     codes_regex = f"({'|'.join(toegangscodes_to_be_downloaded)})"

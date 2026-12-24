@@ -25,10 +25,7 @@ def _all_toegangscodes_paginate(page: Page) -> list[str]:
     while volgende_btn.is_enabled():
         volgende_btn.click()
         # wait for spinner to come up and disappear
-        page.locator(".u-Processing-spinner").first.wait_for(state="attached")
-        for spinner in page.locator(".u-Processing-spinner").all():
-            spinner.wait_for(state="detached")
-
+        self.wait_for_spinners()
         toegangscodes.extend(_toegangscodes_in_table(page))
 
     return toegangscodes
@@ -49,18 +46,17 @@ def list_toegangscodes(self, groepnaam: Optional[str | None] = None) -> list[str
     """
     self.page.locator("div").filter(has_text=re.compile("^Beheren$")).click()
     self.page.get_by_role("link", name=" Toegangen Beheren van").click()
-    sleep(2)
 
     try:
         if groepnaam:
             self.page.get_by_label("Toegangsgroep").select_option(label=groepnaam)
+            self.wait_for_spinners(timeout=3_000)
     except:
         raise ValueError(
             f"De toegangsgroep '{groepnaam}' lijkt niet te bestaan; "
             "zie `list_toegangsgroepen()` voor alle toegangsgroepen"
         )
     # TODO: try to minimize sleep time
-    sleep(4)
     toegangscodes = _all_toegangscodes_paginate(self.page)
     # TODO: is this log useful at all?
     log.info(

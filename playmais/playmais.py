@@ -78,6 +78,11 @@ class Playmais():
     from ._publiceren import publiceer_toegangscodes, publiceer_toegangsgroep
     from ._otvs import maak_otv, navigate_to_otv, maak_digidoc_registraties
 
+    def wait_for_spinners(self, timeout=10_000):
+        """Wacht tot alle spinners van het scherm (aka, wacht tot MAIS klaar is met laden)"""
+        self.page.locator(".u-Processing-spinner").first.wait_for(state="attached", timeout=timeout)
+        for spinner in self.page.locator(".u-Processing-spinner").all():
+            spinner.wait_for(state="detached")
 
     # TODO: Why even expose this in first place if __init__ handles this?
     # TODO: if we expose this, we may need to handle logging out

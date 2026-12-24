@@ -42,9 +42,7 @@ def navigate_to_otv(self, otv_code):
     sleep(2)
     # remove default filter
     self.page.locator(".a-IRR-controls-cell.a-IRR-controls-cell--remove").first.click()
-    self.page.locator(".u-Processing-spinner").first.wait_for(state="attached")
-    for spinner in self.page.locator(".u-Processing-spinner").all():
-        spinner.wait_for(state="detached")
+    self.wait_for_spinners()
 
     # search for OTV
     searchbox = self.page.get_by_role("textbox", name="Zoek rapport")

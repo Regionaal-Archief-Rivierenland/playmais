@@ -24,7 +24,7 @@ def _ftp_overzetten(page, otv_id):
 
 def navigate_to_otv(self, otv_code):
     """Navigaar naar OTV met ID `otv_code`"""
-    log.info(f"Pagina {otv_code} wordt geopend...")
+    log.info(f"Pagina van {otv_code} wordt geopend...")
 
     # navigate to right page if not already
     if not self.page.locator("span.t-Breadcrumb-label", has_text="Ingest").count():

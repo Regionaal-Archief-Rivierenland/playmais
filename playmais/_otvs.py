@@ -119,8 +119,9 @@ def maak_digidoc_registraties(self, otv_code: str):
     digidoc_btn = self.page.get_by_role("button", name="FTP: Maak Digidoc-registraties")
     while not digidoc_btn.count():
         reload_btn.click()
-        log.info(f"Nog geen digidoc-knop gevonden in {otv_id}")
-    
+        log.info(f"Nog geen digidoc-knop gevonden in {otv_code}")
+        sleep(20)
+
     digidoc_btn.click()
     log.info(f"Digidoc registraties aan het maken voor {otv_id}...")
     # TODO: this triggers a notification, which we then need to monitor 

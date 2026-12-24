@@ -107,7 +107,10 @@ def download_maisxml_van_toegangscodes(self, toegangscodes: list[str], folder: s
     self.page.get_by_role("link", name=" Toegangen Beheren van").click()
     sleep(1)
 
-    log.info(f"Toegang(en) {', '.join(toegangscodes)} aan het downloaden...")
+    if (n_of_codes := len(toegangscodes)) > 8:
+        log.info(f"{n_of_codes} toegangen aan het downloaden...")
+    else: 
+        log.info(f"Toegang(en) {', '.join(toegangscodes)} aan het downloaden...")
     batches_downloaded = 0
     # MAIS can't handle long regexes, so we need to batch our downloads
     # ensure that when concatenated, the batches of strings don't exceed a length (accounting for a 1-char sep)

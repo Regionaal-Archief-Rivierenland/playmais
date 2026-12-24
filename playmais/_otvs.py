@@ -23,6 +23,8 @@ def _ftp_overzetten(page, otv_id):
 
 def navigate_to_otv(self, otv_code):
     """Navigaar naar OTV met ID `otv_code`"""
+    log.info(f"Navigating to {otv_code}")
+
     # navigate to right page if not already
     if not self.page.locator("span.t-Breadcrumb-label", has_text="Ingest").count():
         self.page.get_by_role("treeitem", name="Importeren").click()
@@ -31,14 +33,13 @@ def navigate_to_otv(self, otv_code):
     # for this to work reliably, we need to remove focus
     self.page.locator(".t-Region-title").first.dblclick()
     self.page.locator("#t_Button_navControl").press("Tab")
-    log.info(f"Navigating to {otv_code}")
     # reset the searchbox filters
-    sleep(2)
+    sleep(1)
     self.page.get_by_role("button", name="Acties ").click()
-    sleep(3)
+    sleep(2)
     self.page.locator("span").filter(has_text="Reset").click()
     self.page.get_by_role("button", name="Toepassen").click()
-    sleep(3)
+    sleep(2)
     # remove default filter
     self.page.locator(".a-IRR-controls-cell.a-IRR-controls-cell--remove").first.click()
     self.page.locator(".u-Processing-spinner").first.wait_for(state="attached")
@@ -57,7 +58,7 @@ def navigate_to_otv(self, otv_code):
     otv.wait_for()
     otv.click()
     
-    sleep(5)
+    sleep(4)
 
 def maak_otv(self, omschrijving: str, archiefvormer: str) -> str:
     """Maak een nieuwe OTV aan.
@@ -100,8 +101,8 @@ def maak_otv(self, omschrijving: str, archiefvormer: str) -> str:
         ftp_button.wait_for(timeout=12_000)
 
     ftp_button.click()
-    self.page.get_by_text("FTP-server", exact=True).wait_for()
     otv_id = self.page.locator("#P71_ONTVANGSTCODE_DISPLAY").inner_text()
+    self.page.get_by_text("FTP-server", exact=True).wait_for(state="attached")
     log.info(f"'{otv_id}' aangemaakt ✅")
     return otv_id
 

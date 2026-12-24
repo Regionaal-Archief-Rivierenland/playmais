@@ -124,4 +124,27 @@ def maak_digidoc_registraties(self, otv_code: str):
 
     digidoc_btn.click()
     log.info(f"Digidoc registraties aan het maken voor {otv_id}...")
-    # TODO: this triggers a notification, which we then need to monitor 
+
+    digidoc_toast = self.page.locator(".toast", has_text=re.compile(f"Vul digitale ontvangst obv"))
+    while digidoc_toast.count() and not re.search(r"Fout|Afgehandeld", digidoc_toast.inner_text()):
+        sleep(20)
+        # TODO: maybe print bestand aantal?
+        self.page.reload()
+
+    if (status := digidoc_toast.inner_text()) == "Afgehandeld": 
+        log.info(f"Digidoc registraties maken voor {otv_id} is geslaagd ✅")
+    elif status == "Fout":
+        log.error(f"Digidoc registraties maken voor {otv_id} is gefaald")
+        return False
+
+    self.page.reload()
+    sleep(4)
+    try:
+        digidoc_toast.get_by_role("button", name="×").click()
+    except:
+        pass
+
+    self.page.get_by_role("button", name="Afronden").click()
+    self.page.get_by_role("button", name="Ja").click()
+
+    return True

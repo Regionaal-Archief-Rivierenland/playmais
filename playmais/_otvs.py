@@ -105,8 +105,6 @@ def maak_otv(self, omschrijving: str, archiefvormer: str) -> str:
     return otv_id
 
 def maak_digidoc_registraties(self, otv_code: str):
-    self.page.get_by_role("link", name=" Importeren Importeren van").click()
-    self.page.get_by_role("link", name=" Ingest Neem nieuw ontvangen").click()
     self.navigate_to_otv(otv_code)
     _ftp_overzetten(self.page, otv_code)
 

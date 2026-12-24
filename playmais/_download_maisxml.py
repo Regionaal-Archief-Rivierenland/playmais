@@ -18,7 +18,7 @@ log = logging.getLogger(__name__)
 # be caught if you check the downloaded results
 
 # we need the `self` because retry_on_playwright_error depends on it
-@retry_on_playwright_error(retries=5, minutes_to_sleep=1, sleep_exponent=1)
+@retry_on_playwright_error(retries=5, minutes_to_sleep=1, sleep_exponent=1.1)
 def _download_all(self, folder):
     """Download alle toegang door ze allemaal tegelijk te selecteren"""
     folder = Path(folder)

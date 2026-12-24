@@ -14,19 +14,19 @@ def _toegangscodes_in_table(page: Page) -> list[str]:
         for td in page.locator("tr[data-rownum] > td:nth-child(2)").all()
     ]
 
-def _all_toegangscodes_paginate(page: Page) -> list[str]:
+def _all_toegangscodes_paginate(self) -> list[str]:
     """MAIS may not be able to put all toegangscodes in a single table. Hence, we
     need to click through the different pages ("account for pagination")."""
-    set_high_row_count(page)
+    set_high_row_count(self.page)
 
     toegangscodes = []
-    volgende_btn = page.get_by_role("button", name="Volgende")
-    toegangscodes.extend(_toegangscodes_in_table(page))
+    volgende_btn = self.page.get_by_role("button", name="Volgende")
+    toegangscodes.extend(_toegangscodes_in_table(self.page))
     while volgende_btn.is_enabled():
         volgende_btn.click()
         # wait for spinner to come up and disappear
         self.wait_for_spinners()
-        toegangscodes.extend(_toegangscodes_in_table(page))
+        toegangscodes.extend(_toegangscodes_in_table(self.page))
 
     return toegangscodes
 

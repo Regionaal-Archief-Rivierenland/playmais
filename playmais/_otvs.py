@@ -119,8 +119,11 @@ def maak_digidoc_registraties(self, otv_code: str):
 
     log.info("Wachten op digidoc-knop")
     digidoc_btn = self.page.get_by_role("button", name="FTP: Maak Digidoc-registraties")
-    while not digidoc_btn.count():
-        reload_btn.click()
+    while not digidoc_btn.count() and reload_btn.count():
+        try:
+            reload_btn.click()
+        except:
+            self.page.reload()
         sleep(20)
 
     digidoc_btn.click()

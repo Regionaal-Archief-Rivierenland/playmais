@@ -30,6 +30,8 @@ def retry_on_playwright_error(retries=8, minutes_to_sleep=3, sleep_exponent=1.2)
                     sleep(60 * retry_after_mins)
                     # login again, to be safe
                     if f.__name__ != "login": # when decorating login(), let `try: f(...)` handle retries
+                        self.browser = self._playwright.chromium.launch(headless=self.headless)
+                        self.context = self.browser.new_context(viewport={"width": 1920, "height": 1080})
                         self.login() 
         return wrapper
     return decorator

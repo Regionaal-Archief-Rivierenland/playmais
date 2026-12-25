@@ -119,15 +119,15 @@ def maak_digidoc_registraties(self, otv_code: str):
 
     log.info("Wachten op digidoc-knop")
     digidoc_btn = self.page.get_by_role("button", name="FTP: Maak Digidoc-registraties")
-    while not digidoc_btn.count() and reload_btn.count():
+    while not digidoc_btn.count():
         try:
             reload_btn.click()
         except:
             self.page.reload()
         sleep(20)
 
-    digidoc_btn.click()
     log.info(f"Digidoc registraties aan het maken voor {otv_code}...")
+    digidoc_btn.click()
 
     digidoc_toast = self.page.locator(".toast", has_text=re.compile(f"Vul digitale ontvangst obv"))
     while digidoc_toast.count() and not re.search(r"Fout|Afgehandeld", digidoc_toast.inner_text()):

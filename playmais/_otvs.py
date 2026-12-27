@@ -100,6 +100,8 @@ def maak_otv(self, omschrijving: str, archiefvormer: str) -> str:
         ftp_button.wait_for(timeout=12_000)
 
     ftp_button.click()
+    sleep(1)
+    ftp_button.click(force=True)
     otv_id = self.page.locator("#P71_ONTVANGSTCODE_DISPLAY").inner_text()
     self.page.get_by_text("FTP-server", exact=True).wait_for(state="attached")
     log.info(f"'{otv_id}' aangemaakt ✅")

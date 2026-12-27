@@ -142,12 +142,14 @@ def maak_digidoc_registraties(self, otv_code: str):
         return False
 
     self.page.reload()
-    sleep(4)
     try:
         digidoc_toast.get_by_role("button", name="×").click()
     except:
         pass
 
+    sleep(20)
+    self.page.reload()
+    sleep(10)
     self.page.get_by_role("button", name="Afronden").click()
     self.page.get_by_role("button", name="Ja").click()
 

@@ -11,14 +11,13 @@ log = logging.getLogger(__name__)
 def _ftp_overzetten(page, otv_id):
     """Enter OTV, and trigger 'FTP: Overzetten' if present"""
    
-    sleep(1)
     reload_btn = page.get_by_role("button", name="FTP: Pagina herladen")
     if reload_btn.count() > 0:
         reload_btn.click()
         sleep(1)
 
     if page.get_by_role("button", name="FTP: Overzetten").count() > 0:
-        log.info(f"{otv_id}: op 'FTP: Overzetten' knop gedrukt")
+        log.info(f"{otv_id}: op 'FTP: Overzetten' gedrukt")
         page.get_by_role("button", name="FTP: Overzetten").click()
         sleep(3)
 
@@ -104,7 +103,7 @@ def maak_otv(self, omschrijving: str, archiefvormer: str) -> str:
     ftp_button.click(force=True)
     otv_id = self.page.locator("#P71_ONTVANGSTCODE_DISPLAY").inner_text()
     self.page.get_by_text("FTP-server", exact=True).wait_for(state="attached")
-    log.info(f"'{otv_id}' aangemaakt ✅")
+    log.info(f"{otv_id} aangemaakt ✅")
     return otv_id
 
 def maak_digidoc_registraties(self, otv_code: str):
@@ -114,45 +113,58 @@ def maak_digidoc_registraties(self, otv_code: str):
         log.info("Digidoc registraties zijn al aangemaakt")
         return True
 
-    # TODO: a lot here assumes state; don't
-    reload_btn = self.page.get_by_role("button", name="FTP: Pagina herladen")
-    if reload_btn.count() > 0:
-        _ftp_overzetten(self.page, otv_code)
-
-    log.info("Wachten op digidoc-knop")
-    digidoc_btn = self.page.get_by_role("button", name="FTP: Maak Digidoc-registraties")
-    while not digidoc_btn.count():
-        try:
-            reload_btn.click()
-        except:
-            self.page.reload()
-        sleep(20)
-
-    log.info(f"Digidoc registraties aan het maken voor {otv_code}...")
-    digidoc_btn.click()
+    # run FTP-overzetten, if needed
+    _ftp_overzetten(self.page, otv_code)
 
     digidoc_toast = self.page.locator(".toast", has_text=re.compile(f"Vul digitale ontvangst obv"))
-    while digidoc_toast.count() and not re.search(r"Fout|Afgehandeld", digidoc_toast.inner_text()):
-        sleep(20)
-        # TODO: maybe print bestand aantal?
+    overzetten_msg = self.page.locator(".t-MessageRegion", has_text="Overzetten van bestanden van de FTP-server naar de DDO loopt")
+    afronden_btn = self.page.get_by_role("button", name="Afronden")
+
+    if overzetten_msg.count():
+        log.info("Wachten op digidoc-knop")
+        reload_btn = self.page.get_by_role("button", name="FTP: Pagina herladen")
+        digidoc_btn = self.page.get_by_role("button", name="FTP: Maak Digidoc-registraties")
+        while not digidoc_btn.count():
+            try:
+                reload_btn.click()
+            except:
+                self.page.reload()
+            sleep(20)
+
+        log.info("Digidoc-knop gevonden")
+        digidoc_btn.click()
         self.page.reload()
+        digidoc_toast.wait_for()
 
-    if (status := digidoc_toast.inner_text()) == "Afgehandeld": 
-        log.info(f"Digidoc registraties maken voor {otv_id} is geslaagd ✅")
-    elif status == "Fout":
-        log.error(f"Digidoc registraties maken voor {otv_id} is gefaald")
+    # TODO: find better detection
+    if digidoc_toast.count():
+        log.info(f"Digidoc registraties aan het maken voor {otv_code}...")
+        while digidoc_toast.count() and not re.search(r"Fout|Afgehandeld", digidoc_toast.inner_text()):
+            sleep(20)
+            # TODO: maybe print bestand aantal?
+            self.page.reload()
+
+        if (status := digidoc_toast.inner_text()) == "Afgehandeld": 
+            log.info(f"Digidoc registraties maken voor {otv_id} is geslaagd ✅")
+        elif status == "Fout":
+            log.error(f"Digidoc registraties maken voor {otv_id} is gefaald")
+            return False
+
+        self.page.reload()
+        try:
+            digidoc_toast.get_by_role("button", name="×").click()
+        except:
+            pass
+
+        self.page.reload()
+        afronden_btn.wait_for() 
+
+    
+    if afronden_btn.count():
+        log.info("Digidoc registratie afronden")
+        afronden_btn.click()
+        self.page.get_by_role("button", name="Ja").click()
+        return True
+    else:
+        log.error("Onverwachte toestand")
         return False
-
-    self.page.reload()
-    try:
-        digidoc_toast.get_by_role("button", name="×").click()
-    except:
-        pass
-
-    sleep(20)
-    self.page.reload()
-    sleep(10)
-    self.page.get_by_role("button", name="Afronden").click()
-    self.page.get_by_role("button", name="Ja").click()
-
-    return True

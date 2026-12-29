@@ -106,6 +106,7 @@ def maak_otv(self, omschrijving: str, archiefvormer: str) -> str:
     log.info(f"{otv_id} aangemaakt ✅")
     return otv_id
 
+@retry_on_playwright_error(retries=3, minutes_to_sleep=1)
 def maak_digidoc_registraties(self, otv_code: str):
     self.navigate_to_otv(otv_code)
 

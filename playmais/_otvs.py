@@ -161,7 +161,8 @@ def maak_digidoc_registraties(self, otv_code: str):
             pass
 
         self.page.reload()
-        afronden_btn.wait_for() 
+        sleep(2)
+        afronden_btn.wait_for()
 
     
     if afronden_btn.count():

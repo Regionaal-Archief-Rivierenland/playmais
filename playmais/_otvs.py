@@ -144,9 +144,12 @@ def maak_digidoc_registraties(self, otv_code: str):
             # TODO: maybe print bestand aantal?
             self.page.reload()
 
-        if (status := digidoc_toast.inner_text()) == "Afgehandeld": 
+        # TODO: not sure if we need to reassign
+        digidoc_toast = self.page.locator(".toast", has_text=re.compile(f"Vul digitale ontvangst obv"))
+        toast_msg = digidoc_toast.inner_text()
+        if "Afgehandeld" in toast_msg: 
             log.info(f"Digidoc registraties maken voor {otv_id} is geslaagd ✅")
-        elif status == "Fout":
+        elif "Fout" in toast_msg:
             log.error(f"Digidoc registraties maken voor {otv_id} is gefaald")
             return False
 

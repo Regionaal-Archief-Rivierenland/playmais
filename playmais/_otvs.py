@@ -140,7 +140,9 @@ def maak_digidoc_registraties(self, otv_code: str):
     # TODO: find better detection
     if digidoc_toast.count():
         log.info(f"Digidoc registraties aan het maken voor {otv_code}...")
+        # iirc this .count() seems redundant but avoids an error
         while digidoc_toast.count() and not re.search(r"Fout|Afgehandeld", digidoc_toast.inner_text()):
+            print(digidoc_toast.inner_text())
             sleep(20)
             # TODO: maybe print bestand aantal?
             self.page.reload()
@@ -148,6 +150,7 @@ def maak_digidoc_registraties(self, otv_code: str):
         # TODO: not sure if we need to reassign
         digidoc_toast = self.page.locator(".toast", has_text=re.compile("Vul digitale ontvangst obv"))
         toast_msg = digidoc_toast.inner_text()
+        print(toast_msg)
         if "Afgehandeld" in toast_msg: 
             log.info(f"Digidoc registraties maken voor {otv_id} is geslaagd ✅")
         elif "Fout" in toast_msg:

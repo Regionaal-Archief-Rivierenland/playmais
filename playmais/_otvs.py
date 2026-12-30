@@ -121,6 +121,8 @@ def maak_digidoc_registraties(self, otv_code: str):
     overzetten_msg = self.page.locator(".t-MessageRegion", has_text="Overzetten van bestanden van de FTP-server naar de DDO loopt")
     afronden_btn = self.page.get_by_role("button", name="Afronden")
     digidoc_btn = self.page.get_by_role("button", name="FTP: Maak Digidoc-registraties")
+    # this wait is so that toasts etc. get a change to appear
+    sleep(6)
 
     if overzetten_msg.count():
         log.info("Wachten op digidoc-knop")
@@ -138,21 +140,20 @@ def maak_digidoc_registraties(self, otv_code: str):
         digidoc_btn.click()
         self.page.reload()
         digidoc_toast.wait_for()
-
+        
     # TODO: find better detection
     if digidoc_toast.count():
         log.info(f"Digidoc registraties aan het maken voor {otv_code}...")
         # iirc this .count() seems redundant but avoids an error
         while digidoc_toast.count() and not re.search(r"Fout|Afgehandeld", digidoc_toast.inner_text()):
-            print(digidoc_toast.inner_text())
-            sleep(20)
             # TODO: maybe print bestand aantal?
+            # NOTE: toasts take a while to appear. So we must _after_ a reload
             self.page.reload()
+            sleep(20)
 
         # TODO: not sure if we need to reassign
         digidoc_toast = self.page.locator(".toast", has_text=re.compile("Vul digitale ontvangst obv"))
         toast_msg = digidoc_toast.inner_text()
-        print(toast_msg)
         if "Afgehandeld" in toast_msg: 
             log.info(f"Digidoc registraties maken voor {otv_id} is geslaagd ✅")
         elif "Fout" in toast_msg:

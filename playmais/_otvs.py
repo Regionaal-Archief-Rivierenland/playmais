@@ -120,11 +120,11 @@ def maak_digidoc_registraties(self, otv_code: str):
     digidoc_toast = self.page.locator(".toast", has_text=re.compile("Vul digitale ontvangst obv"))
     overzetten_msg = self.page.locator(".t-MessageRegion", has_text="Overzetten van bestanden van de FTP-server naar de DDO loopt")
     afronden_btn = self.page.get_by_role("button", name="Afronden")
+    digidoc_btn = self.page.get_by_role("button", name="FTP: Maak Digidoc-registraties")
 
     if overzetten_msg.count():
         log.info("Wachten op digidoc-knop")
         reload_btn = self.page.get_by_role("button", name="FTP: Pagina herladen")
-        digidoc_btn = self.page.get_by_role("button", name="FTP: Maak Digidoc-registraties")
         while not digidoc_btn.count():
             try:
                 reload_btn.click()
@@ -132,6 +132,8 @@ def maak_digidoc_registraties(self, otv_code: str):
                 self.page.reload()
             sleep(20)
 
+    # keep this if, for all we know we resumed at this point
+    if digidoc_btn.count():
         log.info("Digidoc-knop gevonden")
         digidoc_btn.click()
         self.page.reload()

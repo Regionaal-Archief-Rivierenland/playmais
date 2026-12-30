@@ -117,7 +117,7 @@ def maak_digidoc_registraties(self, otv_code: str):
     # run FTP-overzetten, if needed
     _ftp_overzetten(self.page, otv_code)
 
-    digidoc_toast = self.page.locator(".toast", has_text=re.compile(f"Vul digitale ontvangst obv"))
+    digidoc_toast = self.page.locator(".toast", has_text=re.compile("Vul digitale ontvangst obv"))
     overzetten_msg = self.page.locator(".t-MessageRegion", has_text="Overzetten van bestanden van de FTP-server naar de DDO loopt")
     afronden_btn = self.page.get_by_role("button", name="Afronden")
 
@@ -146,7 +146,7 @@ def maak_digidoc_registraties(self, otv_code: str):
             self.page.reload()
 
         # TODO: not sure if we need to reassign
-        digidoc_toast = self.page.locator(".toast", has_text=re.compile(f"Vul digitale ontvangst obv"))
+        digidoc_toast = self.page.locator(".toast", has_text=re.compile("Vul digitale ontvangst obv"))
         toast_msg = digidoc_toast.inner_text()
         if "Afgehandeld" in toast_msg: 
             log.info(f"Digidoc registraties maken voor {otv_id} is geslaagd ✅")

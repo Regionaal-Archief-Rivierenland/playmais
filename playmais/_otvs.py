@@ -166,10 +166,8 @@ def maak_digidoc_registraties(self, otv_code: str):
             pass
 
         self.page.reload()
-        sleep(2)
         afronden_btn.wait_for()
 
-    
     if afronden_btn.count():
         log.info("Digidoc registratie afronden")
         afronden_btn.click()
